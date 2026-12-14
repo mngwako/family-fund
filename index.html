@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  FAMILY FUND - SIGN-IN PAGE (for GitHub Pages)
+  It only shows Google's sign-in button and then sends the member to the
+  Apps Script web app with Google's one-time ID token. It holds no data.
+  The values below are not secrets: the client ID is shown on every
+  Google sign-in screen, and the web app checks every token itself.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Family Fund - Sign in</title>
+
+  <script>
+    // ===== EDIT THESE THREE LINES =====
+    var CLIENT_ID  = '1082863270019-udgu99pmr5676bdvnbicnacukb69lcp5.apps.googleusercontent.com';
+    var EXEC_URL   = 'https://script.google.com/macros/s/AKfycbx7H_qRZ6NAF8S-LYdQ8e249g4U6eAqtq6dgn3BUA_Wbzhf7HEj-aHm43_wZ__qR90-Kw/exec';
+    var DEV_URL    = 'https://script.google.com/macros/s/AKfycbyiq468Nqpc6Oavjh2ZiQnsne4nI04vyW24UoAutWhX/dev';  // optional, for testing
+    // ==================================
+
+    // Open this page with ?dev at the end to test the /dev version.
+    var TARGET_URL = /[?&]dev\b/.test(location.search) ? DEV_URL : EXEC_URL;
+
+    /** Runs when Google's sign-in library has loaded. */
+    function startSignIn() {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: onCredential,
+        auto_select: false
+      });
+      google.accounts.id.renderButton(document.getElementById('gsiButton'), {
+        type: 'standard', theme: 'outline', size: 'large',
+        text: 'signin_with', shape: 'pill', width: 260
+      });
+    }
+
+    /** Google gives us an ID token: hand it to the web app, which checks it. */
+    function onCredential(response) {
+      document.getElementById('msg').textContent = 'Opening Family Fund…';
+      location.replace(TARGET_URL + '?credential=' + encodeURIComponent(response.credential));
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="startSignIn()"></script>
+
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8; color: #1f2933;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 28px 20px; margin: 16px;
+      max-width: 360px; width: 100%; text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #1d4e89; }
+    p { margin: 0 0 18px; }
+    #gsiButton { display: flex; justify-content: center; min-height: 44px; }
+    #msg { margin-top: 14px; color: #616e7c; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Family Fund</h1>
+    <p>Sign in with the Google account you gave the Treasurer.</p>
+    <div id="gsiButton"></div>
+    <p id="msg"></p>
+  </div>
+</body>
+</html>
