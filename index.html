@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <!--
-  FAMILY FUND - SIGN-IN PAGE (for GitHub Pages)
-  It only shows Google's sign-in button and then sends the member to the
-  Apps Script web app with Google's one-time ID token. It holds no data.
-  The values below are not secrets: the client ID is shown on every
-  Google sign-in screen, and the web app checks every token itself.
+  FAMILY FUND - SIGN-IN PAGE (for GitHub Pages)       version 2: no pop-ups
+  Save this file as  index.html  in your GitHub repository.
+
+  How it works:
+    1. "Sign in with Google" sends this tab to Google (no pop-up window).
+    2. After the member picks their account, Google sends this same tab
+       back here with a one-time ID token in the part of the address after
+       "#" (that part is never sent to any server).
+    3. This page checks it is the answer to OUR request, then hands the
+       token to the Apps Script web app, which verifies it with Google.
+  The values below are not secrets: the client ID is shown on every Google
+  sign-in screen, and the web app checks every token itself.
 -->
 <html lang="en">
 <head>
@@ -13,6 +20,66 @@
   <meta name="referrer" content="no-referrer">
   <title>Family Fund - Sign in</title>
 
+  <style>
+    :root { --brand: #2c219f; --brand-2: #4433d6; --accent: #ff4d73; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6fb; color: #1b1b3a;
+    }
+    .band {
+      background: linear-gradient(140deg, var(--brand) 0%, #3b2ccf 60%, #4b3be0 100%);
+      color: #fff; padding: 48px 24px 80px; text-align: center;
+    }
+    .mark {
+      width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+      display: grid; place-items: center; background: rgba(255,255,255,0.14);
+      font-weight: 700; font-style: italic; font-size: 1.3rem;
+    }
+    .band h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+    .band p { margin: 6px 0 0; opacity: 0.85; }
+    .card {
+      background: #fff; border-radius: 22px; margin: -48px 16px 24px; padding: 28px 20px;
+      box-shadow: 0 10px 30px rgba(38, 34, 98, 0.10); text-align: center;
+      max-width: 420px; align-self: center; width: calc(100% - 32px);
+    }
+    .card p { margin: 0 0 20px; color: #5f6180; }
+    /* "Sign in with Google" button in Google's standard light style */
+    .gbtn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; max-width: 300px; min-height: 48px; padding: 0 16px;
+      background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px;
+      font: 500 15px/1 Roboto, Arial, sans-serif; cursor: pointer;
+    }
+    .gbtn:hover { background: #f8f8fb; }
+    .gbtn:disabled { opacity: 0.6; cursor: default; }
+    .gbtn svg { width: 20px; height: 20px; }
+    #msg { margin: 16px 0 0; font-size: 0.92rem; color: #5f6180; min-height: 1.2em; }
+    #msg.error { color: #c62845; }
+  </style>
+</head>
+<body>
+  <div class="band">
+    <div class="mark">FF</div>
+    <h1>Family Fund</h1>
+    <p>Sign in to see your balance and requests</p>
+  </div>
+
+  <div class="card">
+    <p>Use the Google account you gave the Treasurer.</p>
+    <button type="button" class="gbtn" id="signinBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <p id="msg" role="status"></p>
+  </div>
+
   <script>
     // ===== EDIT THESE THREE LINES =====
     var CLIENT_ID  = '1082863270019-udgu99pmr5676bdvnbicnacukb69lcp5.apps.googleusercontent.com';
@@ -20,53 +87,100 @@
     var DEV_URL    = 'https://script.google.com/macros/s/AKfycbyiq468Nqpc6Oavjh2ZiQnsne4nI04vyW24UoAutWhX/dev';  // optional, for testing
     // ==================================
 
-    // Open this page with ?dev at the end to test the /dev version.
-    var TARGET_URL = /[?&]dev\b/.test(location.search) ? DEV_URL : EXEC_URL;
+    // Google sends members back to exactly this address. It must also be
+    // listed under "Authorised redirect URIs" in Google Cloud.
+    var RETURN_URL = location.origin + location.pathname;
 
-    /** Runs when Google's sign-in library has loaded. */
+    var msg = document.getElementById('msg');
+    var btn = document.getElementById('signinBtn');
+    function say(text, isError) { msg.textContent = text; msg.className = isError ? 'error' : ''; }
+
+    /** A random, hard-to-guess string. */
+    function randomString() {
+      var bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+
+    /** Step 1: send this tab to Google. */
     function startSignIn() {
-      google.accounts.id.initialize({
+      var state = randomString();
+      var nonce = randomString();
+      try {
+        sessionStorage.setItem('ff_state', state);
+        sessionStorage.setItem('ff_nonce', nonce);
+        // Open with ?dev to test the /dev version of the app.
+        sessionStorage.setItem('ff_target', /[?&]dev\b/.test(location.search) ? 'dev' : 'exec');
+      } catch (e) { /* private mode: we still continue */ }
+
+      var params = {
         client_id: CLIENT_ID,
-        callback: onCredential,
-        auto_select: false
-      });
-      google.accounts.id.renderButton(document.getElementById('gsiButton'), {
-        type: 'standard', theme: 'outline', size: 'large',
-        text: 'signin_with', shape: 'pill', width: 260
-      });
+        redirect_uri: RETURN_URL,
+        response_type: 'id_token',
+        scope: 'openid email',
+        nonce: nonce,
+        state: state,
+        prompt: 'select_account'      // always let the member choose the account
+      };
+      var query = Object.keys(params).map(function (k) {
+        return k + '=' + encodeURIComponent(params[k]);
+      }).join('&');
+
+      btn.disabled = true;
+      say('Opening Google…');
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + query);
     }
 
-    /** Google gives us an ID token: hand it to the web app, which checks it. */
-    function onCredential(response) {
-      document.getElementById('msg').textContent = 'Opening Family Fund…';
-      location.replace(TARGET_URL + '?credential=' + encodeURIComponent(response.credential));
+    /** Reads the payload of a Google ID token (only to check our nonce). */
+    function tokenPayload(token) {
+      try {
+        var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (part.length % 4) part += '=';
+        return JSON.parse(decodeURIComponent(escape(atob(part))));
+      } catch (e) { return {}; }
     }
+
+    /** Step 2: back from Google? Check the answer and open the app. */
+    function handleReturn() {
+      if (!location.hash || location.hash.length < 2) return false;
+      var answer = {};
+      location.hash.slice(1).split('&').forEach(function (pair) {
+        var i = pair.indexOf('=');
+        if (i > 0) answer[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
+      });
+      // Remove the token from the address bar and history straight away.
+      history.replaceState(null, '', RETURN_URL + location.search);
+
+      if (answer.error) {
+        say(answer.error === 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in failed (' + answer.error + '). Please try again.', true);
+        return true;
+      }
+      if (!answer.id_token) return false;
+
+      var savedState = null, savedNonce = null, target = 'exec';
+      try {
+        savedState = sessionStorage.getItem('ff_state');
+        savedNonce = sessionStorage.getItem('ff_nonce');
+        target = sessionStorage.getItem('ff_target') || 'exec';
+        sessionStorage.removeItem('ff_state');
+        sessionStorage.removeItem('ff_nonce');
+      } catch (e) { /* ignore */ }
+
+      // Only accept an answer to a request this page started.
+      if (!savedState || answer.state !== savedState || tokenPayload(answer.id_token).nonce !== savedNonce) {
+        say('That sign-in link has expired. Please tap "Sign in with Google" again.', true);
+        return true;
+      }
+
+      say('Opening Family Fund…');
+      btn.disabled = true;
+      var appUrl = target === 'dev' ? DEV_URL : EXEC_URL;
+      location.replace(appUrl + '?credential=' + encodeURIComponent(answer.id_token));
+      return true;
+    }
+
+    btn.addEventListener('click', startSignIn);
+    handleReturn();
   </script>
-  <script src="https://accounts.google.com/gsi/client" async defer onload="startSignIn()"></script>
-
-  <style>
-    body {
-      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #f4f6f8; color: #1f2933;
-    }
-    .card {
-      background: #fff; border-radius: 12px; padding: 28px 20px; margin: 16px;
-      max-width: 360px; width: 100%; text-align: center;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #1d4e89; }
-    p { margin: 0 0 18px; }
-    #gsiButton { display: flex; justify-content: center; min-height: 44px; }
-    #msg { margin-top: 14px; color: #616e7c; font-size: 0.9rem; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Family Fund</h1>
-    <p>Sign in with the Google account you gave the Treasurer.</p>
-    <div id="gsiButton"></div>
-    <p id="msg"></p>
-  </div>
 </body>
 </html>
