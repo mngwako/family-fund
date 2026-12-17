@@ -20,6 +20,14 @@
   <meta name="referrer" content="no-referrer">
   <title>Family Fund - Sign in</title>
 
+  <!-- Home-screen icon: lets members "Add to Home Screen" with the Family Fund icon -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Family Fund">
+  <meta name="application-name" content="Family Fund">
+  <meta name="theme-color" content="#2c219f">
+
   <style>
     :root { --brand: #2c219f; --brand-2: #4433d6; --accent: #ff4d73; }
     * { box-sizing: border-box; }
@@ -82,9 +90,9 @@
 
   <script>
     // ===== EDIT THESE THREE LINES =====
-    var CLIENT_ID  = '1082863270019-udgu99pmr5676bdvnbicnacukb69lcp5.apps.googleusercontent.com';
-    var EXEC_URL   = 'https://script.google.com/macros/s/AKfycbx7H_qRZ6NAF8S-LYdQ8e249g4U6eAqtq6dgn3BUA_Wbzhf7HEj-aHm43_wZ__qR90-Kw/exec';
-    var DEV_URL    = 'https://script.google.com/macros/s/AKfycbyiq468Nqpc6Oavjh2ZiQnsne4nI04vyW24UoAutWhX/dev';  // optional, for testing
+    var CLIENT_ID = 'PASTE-YOUR-CLIENT-ID.apps.googleusercontent.com';
+    var EXEC_URL  = 'https://script.google.com/macros/s/PASTE-DEPLOYMENT-ID/exec';
+    var DEV_URL   = 'https://script.google.com/macros/s/PASTE-SCRIPT-ID/dev';  // optional, for testing
     // ==================================
 
     // Google sends members back to exactly this address. It must also be
