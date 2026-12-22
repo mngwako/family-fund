@@ -198,6 +198,7 @@
     var CLIENT_ID  = '1082863270019-udgu99pmr5676bdvnbicnacukb69lcp5.apps.googleusercontent.com';
     var EXEC_URL   = 'https://script.google.com/macros/s/AKfycbx7H_qRZ6NAF8S-LYdQ8e249g4U6eAqtq6dgn3BUA_Wbzhf7HEj-aHm43_wZ__qR90-Kw/exec';
     var DEV_URL    = 'https://script.google.com/macros/s/AKfycbyiq468Nqpc6Oavjh2ZiQnsne4nI04vyW24UoAutWhX/dev';  // optional, for testing
+    var UAT_URL   = '';   // optional: the UAT copy's /exec address. Open this page with ?uat to use it.
     // ==================================
 
     // Google sends members back to exactly this address. It must also be
@@ -230,7 +231,8 @@
         sessionStorage.setItem('ff_state', state);
         sessionStorage.setItem('ff_nonce', nonce);
         // Open with ?dev to test the /dev version of the app.
-        sessionStorage.setItem('ff_target', /[?&]dev\b/.test(location.search) ? 'dev' : 'exec');
+        sessionStorage.setItem('ff_target', /[?&]dev\b/.test(location.search) ? 'dev' :
+          /[?&]uat\b/.test(location.search) ? 'uat' : 'exec');
       } catch (e) { /* private mode: we still continue */ }
 
       var params = {
@@ -294,11 +296,22 @@
 
       say('Opening Family Fund…', 'busy');
       btn.disabled = true;
-      var appUrl = target === 'dev' ? DEV_URL : EXEC_URL;
+      var appUrl = target === 'dev' ? DEV_URL : target === 'uat' ? UAT_URL : EXEC_URL;
+      if (!appUrl || /PASTE/.test(appUrl)) {
+        say('The ' + target.toUpperCase() + ' address is not filled in on this page yet (see EDIT THESE LINES).', true);
+        btn.disabled = false;
+        return true;
+      }
       location.replace(appUrl + '?credential=' + encodeURIComponent(answer.id_token));
       return true;
     }
 
+    if (/[?&]uat\b/.test(location.search)) {
+      var tag = document.createElement('div');
+      tag.textContent = 'UAT (test copy)';
+      tag.style.cssText = 'display:inline-block;margin-top:10px;padding:3px 12px;border-radius:999px;background:#ffb020;color:#3a2600;font-weight:700;font-size:.8rem;letter-spacing:.05em';
+      document.querySelector('.band').appendChild(tag);
+    }
     btn.addEventListener('click', startSignIn);
     if (!notSetUp) handleReturn();
   </script>
