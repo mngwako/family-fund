@@ -279,7 +279,11 @@
       showTargetTag();
 
       if (answer.error) {
-        say(answer.error === 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in failed (' + answer.error + '). Please try again.', true);
+        // Never show words from the address: anyone can make a link to this page.
+        // Only Google's own short codes, from this list, are repeated.
+        var known = ['invalid_request', 'unauthorized_client', 'unsupported_response_type', 'invalid_scope', 'server_error', 'temporarily_unavailable'];
+        var code = known.indexOf(answer.error) === -1 ? '' : ' (' + answer.error + ')';
+        say(answer.error === 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in failed' + code + '. Please try again.', true);
         return true;
       }
       if (!answer.id_token) return false;
