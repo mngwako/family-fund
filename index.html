@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  FAMILY FUND - SIGN-IN PAGE (for GitHub Pages)       version 3: matches the app
+  FAMILY FUND - SIGN-IN PAGE (for GitHub Pages)       version 4: says clearly who runs it
   Save this file as  index.html  in your GitHub repository.
 
   How it works:
@@ -30,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     /* Same colours as the app (Styles.html) */
@@ -98,19 +98,28 @@
     .card h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
     .card .lead { margin: 0 0 18px; color: var(--text-2); font-size: 0.92rem; }
 
-    /* "Sign in with Google" button in Google's standard style */
+    /* "Sign in with Google" button, to Google's branding rules (light theme, pill):
+       developers.google.com/identity/branding-guidelines
+       Always light, also on dark screens, so the G is always on white. */
     .gbtn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-      width: 100%; max-width: 320px; min-height: 50px; padding: 0 16px;
-      background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px;
-      font: 500 15px/1 Roboto, Arial, sans-serif; cursor: pointer;
-      transition: background 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 44px; padding: 0 12px;
+      background: #ffffff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px;
+      font: 500 14px/20px "Google Sans", Roboto, Arial, sans-serif; cursor: pointer;
+      transition: box-shadow 0.15s ease;
     }
-    .gbtn:hover { background: #f8f8fb; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+    .gbtn:hover { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
     .gbtn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 3px; }
     .gbtn:disabled { opacity: 0.6; cursor: default; }
-    .gbtn svg { width: 20px; height: 20px; }
-    @media (prefers-color-scheme: dark) { .gbtn { background: #131314; color: #e3e3e3; border-color: #8e918f; } .gbtn:hover { background: #1f1f20; } }
+    .gbtn svg { width: 20px; height: 20px; flex: none; }
+
+    /* Who runs this page, and what the button does */
+    .about {
+      margin: 6px 0 0; padding: 12px 14px; border-radius: 14px; text-align: left;
+      background: var(--surface-2); font-size: 0.86rem; line-height: 1.5;
+    }
+    .about p { margin: 0; }
+    .about p + p { margin-top: 8px; }
 
     #msg { margin: 14px 0 0; font-size: 0.9rem; color: var(--text-2); min-height: 1.3em; }
     #msg.error { color: var(--bad); }
@@ -170,7 +179,7 @@
     </div>
 
     <div class="card">
-      <h2>Welcome back</h2>
+      <h2>Members' sign-in</h2>
       <p class="lead">Sign in with the Google account you gave the Treasurer.</p>
       <button type="button" class="gbtn" id="signinBtn">
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -182,6 +191,10 @@
         Sign in with Google
       </button>
       <p id="msg" role="status" aria-live="polite"></p>
+      <div class="about">
+        <p><strong>This is a private family page.</strong> It is run by our fund's Treasurer. It is not part of Google, and it is not a bank.</p>
+        <p>The button opens Google's own sign-in page. We never ask for your Google password and never see it.</p>
+      </div>
 
       <ul class="perks">
         <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V10M10 19.5V5M16 19.5v-7M21 19.5H3"/></svg></span>See your value and how the fund is growing</li>
